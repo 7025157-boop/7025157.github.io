@@ -1,6 +1,7 @@
 // Image Manipulation Exercise
 // Jennifer
 // November 16
+let chip; let race;
 
 async function loadAssets() {
   chip = await loadImage("/assets/chip.jpg");
@@ -11,15 +12,24 @@ async function loadAssets() {
 
 async function setup() {
   await loadAssets();
-  createCanvas(chip.width, chip.height);
+  createCanvas(chip.width + race.width, chip.height);
 }
 
 function draw() {
   background(220);
-  loadPixels();
+  //commentable lines to change effects
   image(chip, 0, 0);
-  majorityColor();
-  chip.updatePixels();
+  image(race, chip.width, 0);
+
+  // load pixels 
+  loadPixels();
+
+  //commentable lines to change effects
+  // majorityColor();
+  noGreenRightSide();
+
+  //update pixels
+  updatePixels();
 }
 
 function majorityColor() {
@@ -28,17 +38,32 @@ function majorityColor() {
     let g = pixels[i + 1];
     let b = pixels[i + 2];
 
-    if (r >= g && r >= b){
+    if (r >= g && r >= b) {
       setPixelOneD(i, 255, 0, 0);
     }
 
-    if (g > r && g > b){
+    else if (g > r && g > b) {
       setPixelOneD(i, 0, 255, 0);
     }
 
-    if (b > g && b > r){
+    else if (b > g && b > r) {
       setPixelOneD(i, 0, 0, 255);
     }
+  }
+}
+
+function noGreenRightSide() {
+  for (let i = 0; i < height; i += 4) {
+    let r = pixels[i];
+    let g = pixels[i + 1];
+    let b = pixels[i + 2];
+
+    if (i > race.width / 2) {
+      g = 0;
+    }
+    setPixelOneD(i, r, g, b);
+
+
   }
 }
 
