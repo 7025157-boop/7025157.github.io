@@ -1,7 +1,7 @@
 // Image Manipulation Exercise
 // Jennifer
 // November 16
-let chip; let race;
+let chip; let race; let nuit; let hand;
 
 async function loadAssets() {
   chip = await loadImage("/assets/chip.jpg");
@@ -12,26 +12,27 @@ async function loadAssets() {
 
 async function setup() {
   await loadAssets();
-  createCanvas(chip.width + race.width, chip.height + nuit.height);
+  createCanvas(chip.width, chip.height);
 }
 
 function draw() {
   background(220);
+
   //commentable lines to change effects
-  image(chip, 0, 0);
-  image(race, chip.width, 0);
-  image(nuit, 0, chip.height);
-  image(hand, width / 2, height / 2);
+  // image(chip, 0, 0);
+  // image(race, 0, 0);
+  // image(nuit, 0, 0);
+  image(hand, 0, 0);
 
   // load pixels 
   loadPixels();
 
   //commentable lines to change effects
   // majorityColor();
-  noGreenRightSide();
-  fiveColorPosterize();
+  // noGreenRightSide();
+  // fiveColorPosterize();
   horizontalMirror();
-  
+
 
   //update pixels
   updatePixels();
@@ -60,26 +61,12 @@ function majorityColor() {
 }
 
 function noGreenRightSide() {
-  let x = 0;
-  let y = 0;
+  for (let x = width / 2; x < width; x++) {
+    for (let y = 0; y < width; y++) {
 
-  for (let i = 0; i < pixels.length; i += 4) {
-    let r = pixels[i];
-    let g = pixels[i + 1];
-    let b = pixels[i + 2];
-
-    if (x >= width - width / 4 && y < height / 2) {// restrict x to only the right half of the image
-      g = 0;
-    } x++;
-    setPixelOneD(i, r, g, b);
-
-
-    if (x >= width) { // restrict y to the top right corner
-      x = 0;
-      y++;
+      let i = (y * width + x) * 4;
+      pixels[i+1] = 0;
     }
-
-
   }
 }
 
@@ -117,11 +104,14 @@ function fiveColorPosterize() { // changing colors based on each pxixel's averag
 }
 
 function horizontalMirror() {
-  for (let x = width - width / 4; x < width; x++) {
-    for (let y = height / 2; y < height; y++) {
-      push();
-      scale(-1, 1);
-      pop();
+  for (let x = width / 2; x < width; x++) {
+    for (let y = 0; y < height; y++) {
+      let mirrorX = (width - x);
+      let index = (y * width + x) * 4;      let mirrorIndex= (y * width + mirrorX) * 4;
+
+      pixels[index] = pixels[mirrorIndex]; //r
+      pixels[index + 1] = pixels[mirrorIndex + 1]; //g
+      pixels[index + 2] = pixels[mirrorIndex + 2]; //b
     }
   }
 }
