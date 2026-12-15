@@ -7,7 +7,7 @@ let player1; let player2;
 let colsNum = 25;
 let rowsNum = 25;
 let bean = [];
-
+let startTime = 0; let player1Count = 0; let player2Count = 0;
 
 
 async function setup() {
@@ -27,15 +27,22 @@ async function setup() {
 }
 
 function collision() {
-  for (let i = 0; i < bean.length; i++) {
+  for (let i = bean.length - 1; i >= 0; i--) {
     //collision ditection
     if (player1.x === bean[i].x && player1.y === bean[i].y) {
-      print("P1 collided");
+      bean.splice(i, 1);
+      player1Count++;
     }
     if (player2.x === bean[i].x && player2.y === bean[i].y) {
-      print("P2 collided");
+      bean.splice(i, 1);
+      player2Count++;
     }
+
   }
+  textSize(60);
+  textAlign(CENTER);
+  text(player1Count, 100, 200);
+  text(player2Count, 100, 400);
 }
 
 function draw() {
@@ -48,6 +55,9 @@ function draw() {
     bean[i].display();
   }
   collision();
+}
+
+function timer() {
 
 }
 
