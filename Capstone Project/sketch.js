@@ -100,6 +100,8 @@ class Snake {
     this.direction = direction;
     this.xTime = 5; this.squares = 1;
 
+    this.pos = createVector(500, 500);
+
   }
 
   display() {
