@@ -12,16 +12,20 @@ let width = 1000; let height = 1000;
 let tileWidth = width / colsNum;
 let tileHeight = height / rowsNum;
 
-
 async function setup() {
   createCanvas(width, height);
   //snakes
-  player1 = new Snake(width, tileHeight, 300, "yellow", 1);
-  player2 = new Snake(width, tileHeight * 5, 300, "pink", 1);
+  player1 = new Snake(width - tileWidth, tileHeight, 300, "yellow");
+  player2 = new Snake(width - tileWidth, tileHeight * 5, 300, "pink");
+
+  //move initialy
+  player1.left();
+  player2.left();
+
   //beans
   for (let i = 0; i < 30; i++) {
     let beanCol = floor(random(0, colsNum)); //use floor() to eliminate decimal numbers
-    let beanRow = floor(random(0, rowsNum)); // I actually used AI to look for a way and I learned how this function works
+    let beanRow = floor(random(0, rowsNum));
     bean.push(new Bean(
       beanCol * tileWidth, // make it fit in each gridcell
       beanRow * tileHeight
@@ -58,12 +62,8 @@ function collision() {
   }
   textSize(30);
   fill(0);
-  text("Length:"+player1Count, 10, 40);
-  text("Length:"+player2Count, 10, 80);
-}
-
-function timer() {
-
+  text("Length:" + player1Count, 10, 40);
+  text("Length:" + player2Count, 10, 80);
 }
 
 function drawGrid() {
@@ -81,27 +81,24 @@ function drawGrid() {
 
 function keyPressed() {
   //player 1: WSAD
-  if (key === "w") player1.changeDirection(0, -1);
-  if (key === "s") player1.changeDirection(0, 1);
-  if (key === "a") player1.changeDirection(-1, 0);
-  if (key === "d") player1.changeDirection(1, 0);
+  if (key === "w") player1.up();
+  if (key === "s") player1.down();
+  if (key === "a") player1.left();
+  if (key === "d") player1.right();
 
-  if (key === UP_ARROW) player2.changeDirection(0, -1);
-  if (key === DOWN_ARROW) player1.changeDirection(0, 1);
-  if (key === LEFT_ARROW) player1.changeDirection(-1, 0);
-  if (key === RIGHT_ARROW) player1.changeDirection(1, 0);
+  if (keyCode === UP_ARROW) player2.up();
+  else if (keyCode === DOWN_ARROW) player2.down();
+  else if (keyCode === LEFT_ARROW) player2.left();
+  else if (keyCode === RIGHT_ARROW) player2.right();
 }
 
 class Snake {
-  constructor(x, y, length, color, direction) {
+  constructor(x, y, length, color) {
     this.x = x; this.y = y;
     this.color = color;
     this.length = length;
-    this.direction = direction;
     this.xTime = 5; this.squares = 1;
-
-    this.pos = createVector(500, 500);
-
+    this.dir = createVector(0, 0);
   }
 
   display() {
@@ -119,24 +116,41 @@ class Snake {
     circle(this.x + tileHeight, this.y + this.length / 10, this.length / 20);
   }
 
-  update() {
-
-  }
-
   move() {
-    let xSpeed = this.xTime;
-    this.x -= xSpeed;
+    // let xSpeed = this.xTime;
+    // this.x -= xSpeed;
     //restrict the snake not going away for now; temporary, before the elimination thing.
     if (this.x < 0) {
       this.x = 0;
     }
+    if (this.x > width - tileWidth) {
+      this.x = width - tileWidth;
+    }
+    if (this.y < 0) {
+      this.y = 0;
+    }
     if (this.y > height - tileWidth) {
       this.y = height - tileWidth;
     }
+    if (frameCount % 10 === 0) {
+      this.x += this.dir.x * tileWidth;
+      this.y += this.dir.y * tileHeight;
+    }
+
   }
 
-  changeDirection() {
-    //change direction: up, down, left, right
+  //4 directions: up, down, left, right
+  up() {
+    this.dir = createVector(0, -1);
+  }
+  down() {
+    this.dir = createVector(0, 1);
+  }
+  left() {
+    this.dir = createVector(-1, 0);
+  }
+  right() {
+    this.dir = createVector(1, 0);
   }
 }
 
